@@ -1,0 +1,44 @@
+[
+  {
+    "id": "p001",
+    "name": "Whey Protein Fenix Gold",
+    "category": "Proteínas",
+    "price": 28500,
+    "currency": "ARS",
+    "stock": 24,
+    "shipFrom": "AR",
+    "shortDesc": "Proteína de suero premium, 24g por porción, sabor chocolate.",
+    "longDesc": "Whey Protein Fenix Gold está formulada con aislado e hidrolizado de suero de leche para una absorción rápida. Ideal para después de entrenar o como complemento diario de proteína. Sin azúcares agregados, libre de gluten. Pote de 900g, 30 porciones.",
+    "image": "/img/placeholder-protein.svg",
+    "video": "",
+    "tags": ["proteina", "whey", "muscular"]
+  },
+  {
+    "id": "p002",
+    "name": "Creatina Monohidrato Fenix",
+    "category": "Rendimiento",
+    "price": 15900,
+    "currency": "ARS",
+    "stock": 40,
+    "shipFrom": "AR",
+    "shortDesc": "Creatina monohidratada micronizada, 300g, sin sabor.",
+    "longDesc": "Creatina monohidratada 100% pura, micronizada para mejor disolución. Aumenta la fuerza y el rendimiento en entrenamientos de alta intensidad. Se mezcla fácilmente en agua, jugo o batidos. 60 porciones de 5g.",
+    "image": "/img/placeholder-creatine.svg",
+    "video": "",
+    "tags": ["creatina", "fuerza", "rendimiento"]
+  },
+  {
+    "id": "p003",
+    "name": "Multivitamínico Fenix Daily",
+    "category": "Bienestar",
+    "price": 11200,
+    "currency": "ARS",
+    "stock": 60,
+    "shipFrom": "AR",
+    "shortDesc": "Complejo multivitamínico diario, 60 cápsulas.",
+    "longDesc": "Fórmula completa con 23 vitaminas y minerales esenciales para apoyar tu energía, sistema inmune y bienestar general. Una cápsula al día. Apto para veganos.",
+    "image": "/img/placeholder-vitamins.svg",
+    "video": "",
+    "tags": ["vitaminas", "bienestar", "salud"]
+  }
+]

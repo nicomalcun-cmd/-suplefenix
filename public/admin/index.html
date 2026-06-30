@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel SupleFenix</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div id="login-screen" class="login-box">
+  <h2>Panel SupleFenix</h2>
+  <p style="margin-bottom:20px;color:#6b6863;font-size:0.9rem">Ingresá la contraseña de administrador.</p>
+  <div class="field"><input type="password" id="admin-pass" placeholder="Contraseña"></div>
+  <button class="btn btn-primary" id="login-btn" style="width:100%">Entrar</button>
+  <p id="login-error" style="color:var(--ember);font-size:0.82rem;margin-top:10px"></p>
+</div>
+
+<div id="admin-screen" style="display:none">
+  <div class="admin-header">
+    <span class="logo">Suple<span>Fenix</span> · Admin</span>
+    <a href="/" style="color:#fff;font-size:0.85rem">Ver tienda ↗</a>
+  </div>
+  <div class="admin-wrap">
+    <div class="note">
+      Acá cargás tus productos: foto o video, nombre, precio, stock y descripción detallada.
+      Los cambios se guardan en el catálogo de la tienda. Si todavía no conectaste el almacenamiento
+      en la nube (ver instrucciones abajo), los cambios quedan guardados solo en este navegador como modo de prueba.
+    </div>
+    <div class="admin-grid">
+      <div>
+        <h2 id="form-title">Nuevo producto</h2>
+        <form id="product-form">
+          <input type="hidden" id="p-id">
+          <div class="field"><label>Nombre</label><input type="text" id="p-name" required></div>
+          <div class="field"><label>Categoría</label>
+            <select id="p-category">
+              <option>Proteínas</option><option>Rendimiento</option><option>Bienestar</option><option>Otro</option>
+            </select>
+          </div>
+          <div class="field"><label>Precio (ARS)</label><input type="number" id="p-price" required></div>
+          <div class="field"><label>Stock</label><input type="number" id="p-stock" required></div>
+          <div class="field"><label>Despacha desde</label>
+            <select id="p-shipfrom"><option value="AR">Buenos Aires (stock propio)</option><option value="OTRO">Otro origen</option></select>
+          </div>
+          <div class="field"><label>Descripción corta</label><input type="text" id="p-short" required></div>
+          <div class="field"><label>Descripción detallada</label><textarea id="p-long" required></textarea></div>
+
+          <div class="field">
+            <label>Foto del producto</label>
+            <div class="upload-box" id="img-drop">Hacé clic para subir una imagen (JPG/PNG, recomendado &lt;500KB)</div>
+            <input type="file" id="p-image-file" accept="image/*" style="display:none">
+            <img id="img-preview" class="upload-preview" style="display:none">
+            <input type="text" id="p-image-url" placeholder="o pegá una URL de imagen" style="margin-top:8px">
+          </div>
+
+          <div class="field">
+            <label>Video del producto (opcional)</label>
+            <input type="text" id="p-video-url" placeholder="Pegá el link del video (YouTube, Vimeo o MP4 directo)">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Guardar producto</button>
+          <button type="button" class="btn btn-danger" id="cancel-edit" style="width:100%;margin-top:8px;display:none">Cancelar edición</button>
+        </form>
+      </div>
+
+      <div>
+        <h2>Productos publicados</h2>
+        <table>
+          <thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th></th></tr></thead>
+          <tbody id="product-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SESSION_KEY = 'suplefenix_admin_session';
+
+document.getElementById('login-btn').addEventListener('click', async ()=>{
+  const pass = document.getElementById('admin-pass').value;
+  const res = await fetch('/.netlify/functions/admin-auth', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({password: pass})
+  });
+  const data = await res.json();
+  if(data.ok){
+    sessionStorage.setItem(SESSION_KEY, data.token);
+    showAdmin();
+  } else {
+    document.getElementById('login-error').textContent = data.message || 'Contraseña incorrecta';
+  }
+});
+
+function showAdmin(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('admin-screen').style.display='block';
+  loadProducts();
+}
+if(sessionStorage.getItem(SESSION_KEY)) showAdmin();
+
+// ---- Carga / guarda productos (localStorage como fallback de prueba) ----
+const LOCAL_KEY = 'suplefenix_products_draft';
+
+async function fetchBaseProducts(){
+  const res = await fetch('/products.json');
+  return res.json();
+}
+async function loadProducts(){
+  let products = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
+  if(!products) products = await fetchBaseProducts();
+  renderTable(products);
+}
+function renderTable(products){
+  const tbody = document.getElementById('product-table');
+  tbody.innerHTML = products.map(p=>`
+    <tr>
+      <td>${p.name}</td>
+      <td>$${p.price.toLocaleString('es-AR')}</td>
+      <td>${p.stock}</td>
+      <td class="row-actions">
+        <button data-edit="${p.id}">Editar</button>
+        <button data-del="${p.id}">Eliminar</button>
+      </td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click', ()=>editProduct(b.dataset.edit, products)));
+  tbody.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click', ()=>deleteProduct(b.dataset.del, products)));
+}
+
+let editingImageData = '';
+
+document.getElementById('img-drop').addEventListener('click', ()=>document.getElementById('p-image-file').click());
+document.getElementById('p-image-file').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    editingImageData = reader.result;
+    const preview = document.getElementById('img-preview');
+    preview.src = editingImageData;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+
+function editProduct(id, products){
+  const p = products.find(x=>x.id===id);
+  document.getElementById('form-title').textContent = 'Editar producto';
+  document.getElementById('p-id').value = p.id;
+  document.getElementById('p-name').value = p.name;
+  document.getElementById('p-category').value = p.category;
+  document.getElementById('p-price').value = p.price;
+  document.getElementById('p-stock').value = p.stock;
+  document.getElementById('p-shipfrom').value = p.shipFrom || 'AR';
+  document.getElementById('p-short').value = p.shortDesc;
+  document.getElementById('p-long').value = p.longDesc;
+  document.getElementById('p-image-url').value = p.image.startsWith('data:') ? '' : p.image;
+  document.getElementById('p-video-url').value = p.video || '';
+  editingImageData = p.image.startsWith('data:') ? p.image : '';
+  document.getElementById('cancel-edit').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('cancel-edit').addEventListener('click', resetForm);
+function resetForm(){
+  document.getElementById('product-form').reset();
+  document.getElementById('p-id').value = '';
+  document.getElementById('form-title').textContent = 'Nuevo producto';
+  document.getElementById('cancel-edit').style.display = 'none';
+  document.getElementById('img-preview').style.display = 'none';
+  editingImageData = '';
+}
+
+async function deleteProduct(id, products){
+  if(!confirm('¿Eliminar este producto?')) return;
+  const updated = products.filter(p=>p.id!==id);
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(updated));
+  renderTable(updated);
+}
+
+document.getElementById('product-form').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  let products = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null') || await fetchBaseProducts();
+
+  const id = document.getElementById('p-id').value || ('p' + Date.now());
+  const image = editingImageData || document.getElementById('p-image-url').value || '/img/placeholder-protein.svg';
+
+  const newProduct = {
+    id,
+    name: document.getElementById('p-name').value,
+    category: document.getElementById('p-category').value,
+    price: Number(document.getElementById('p-price').value),
+    currency: 'ARS',
+    stock: Number(document.getElementById('p-stock').value),
+    shipFrom: document.getElementById('p-shipfrom').value,
+    shortDesc: document.getElementById('p-short').value,
+    longDesc: document.getElementById('p-long').value,
+    image,
+    video: document.getElementById('p-video-url').value,
+    tags: []
+  };
+
+  const idx = products.findIndex(p=>p.id===id);
+  if(idx>=0) products[idx] = newProduct; else products.push(newProduct);
+
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(products));
+  renderTable(products);
+  resetForm();
+
+  // Intenta también persistir en el repo (si ya configuraste GITHUB_TOKEN, ver README)
+  try{
+    await fetch('/.netlify/functions/admin-products-save', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ token: sessionStorage.getItem(SESSION_KEY), products })
+    });
+  }catch(err){ /* modo prueba local, sin backend conectado todavía */ }
+});
+</script>
+</body>
+</html>

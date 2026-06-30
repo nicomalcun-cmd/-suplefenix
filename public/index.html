@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SupleFenix — Suplementos que te hacen renacer</title>
+<meta name="description" content="SupleFenix: suplementos deportivos de calidad — proteínas, creatina, vitaminas. Envíos a todo Argentina y Sudamérica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="/" class="logo"><span class="flame"></span>Suple<span class="fenix">Fenix</span></a>
+    <nav class="main-nav">
+      <a href="/#catalogo">Catálogo</a>
+      <a href="/#proteinas">Proteínas</a>
+      <a href="/#rendimiento">Rendimiento</a>
+      <a href="/#bienestar">Bienestar</a>
+    </nav>
+    <div class="header-actions">
+      <a href="#" class="cart-btn" data-open-cart>
+        🛒 <span class="cart-count">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Envíos a todo el país</span>
+      <h1>Tu energía,<br><span class="accent">renacida.</span></h1>
+      <p class="lead">Suplementos de calidad para entrenar más fuerte, recuperarte mejor y sentirte con todo. Compra rápida, pago seguro, envío a tu puerta.</p>
+      <div class="hero-actions">
+        <a href="#catalogo" class="btn btn-primary">Ver catálogo</a>
+        <a href="#proteinas" class="btn btn-ghost">Proteínas →</a>
+      </div>
+    </div>
+    <div class="hero-visual"></div>
+  </div>
+</section>
+
+<div class="trust-strip">
+  <div class="wrap">
+    <span>✓ Pago con MercadoPago, tarjeta o transferencia</span>
+    <span>✓ Envíos a Argentina y Sudamérica</span>
+    <span>✓ Videollamada antes de comprar si querés ver el producto</span>
+  </div>
+</div>
+
+<section class="section" id="catalogo">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Catálogo completo</h2>
+    </div>
+    <div class="filters" id="filters">
+      <button class="chip active" data-filter="all">Todos</button>
+      <button class="chip" data-filter="Proteínas">Proteínas</button>
+      <button class="chip" data-filter="Rendimiento">Rendimiento</button>
+      <button class="chip" data-filter="Bienestar">Bienestar</button>
+    </div>
+    <div class="grid" id="product-grid">
+      <p style="color:#8a8580">Cargando productos…</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a href="/" class="logo" style="color:#F7F4EF"><span class="flame"></span>Suple<span class="fenix" style="color:var(--amber)">Fenix</span></a>
+      <p style="margin-top:14px;max-width:32ch">Suplementos para quienes no se conforman. Despachamos desde Buenos Aires.</p>
+    </div>
+    <div>
+      <h4>Tienda</h4>
+      <ul><li><a href="/#catalogo">Catálogo</a></li><li><a href="/checkout.html">Mi carrito</a></li></ul>
+    </div>
+    <div>
+      <h4>Ayuda</h4>
+      <ul>
+        <li><a href="https://wa.me/542622433659" target="_blank">WhatsApp ventas: +54 9 2622 43-3659</a></li>
+        <li><a href="https://wa.me/542622313545" target="_blank">WhatsApp empresa: +54 9 2622 31-3545</a></li>
+        <li><a href="mailto:hola@suplefenix.com">Contacto</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Redes</h4>
+      <ul>
+        <li><a href="https://instagram.com/nicolas.m25" target="_blank">Instagram @nicolas.m25</a></li>
+        <li><a href="#">Envíos</a></li>
+        <li><a href="#">Cambios y devoluciones</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Legal</h4>
+      <ul><li><a href="#">Términos</a></li><li><a href="#">Privacidad</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 SupleFenix. Todos los derechos reservados.</div>
+</footer>
+
+<div class="drawer-overlay"></div>
+<div class="drawer">
+  <div class="drawer-head">
+    <strong>Tu carrito</strong>
+    <button class="drawer-close">✕</button>
+  </div>
+  <div class="drawer-body"></div>
+  <div class="drawer-foot">
+    <div class="subtotal-row"><span>Subtotal</span><span class="subtotal-amount">$0</span></div>
+    <a href="/checkout.html" class="btn btn-primary" style="width:100%">Ir a pagar</a>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  loadProducts().then(products=>{
+    const grid = document.getElementById('product-grid');
+    renderProductGrid(products, grid);
+
+    document.querySelectorAll('#filters .chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        document.querySelectorAll('#filters .chip').forEach(c=>c.classList.remove('active'));
+        chip.classList.add('active');
+        const f = chip.dataset.filter;
+        const filtered = f==='all' ? products : products.filter(p=>p.category===f);
+        renderProductGrid(filtered, grid);
+      });
+    });
+  });
+</script>
+</body>
+</html>

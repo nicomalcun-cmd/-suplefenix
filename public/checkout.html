@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — SupleFenix</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="/" class="logo"><span class="flame"></span>Suple<span class="fenix">Fenix</span></a>
+    <nav class="main-nav"></nav>
+    <div class="header-actions"><a href="/">← Seguir comprando</a></div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap checkout-grid">
+    <div>
+      <h2 style="margin-bottom:24px">Datos de entrega</h2>
+      <form id="checkout-form">
+        <div class="form-group">
+          <label>Nombre y apellido</label>
+          <input type="text" required name="nombre">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" required name="email">
+        </div>
+        <div class="form-group">
+          <label>País</label>
+          <select name="pais" id="pais">
+            <option value="AR">Argentina</option>
+            <option value="CL">Chile</option>
+            <option value="UY">Uruguay</option>
+            <option value="BR">Brasil</option>
+            <option value="PY">Paraguay</option>
+            <option value="BO">Bolivia</option>
+            <option value="PE">Perú</option>
+            <option value="CO">Colombia</option>
+            <option value="OTRO">Otro país</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Dirección</label>
+          <input type="text" required name="direccion">
+        </div>
+        <div class="form-group">
+          <label>Ciudad</label>
+          <input type="text" required name="ciudad">
+        </div>
+        <div class="form-group">
+          <label>Código postal</label>
+          <input type="text" required name="cp">
+        </div>
+
+        <h2 style="margin:32px 0 16px">Método de pago</h2>
+        <div class="pay-options" id="pay-options">
+          <label class="pay-option selected">
+            <input type="radio" name="pago" value="mercadopago" checked> MercadoPago (tarjeta, débito, efectivo)
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="pago" value="stripe"> Tarjeta internacional (Stripe)
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="pago" value="transferencia"> Transferencia bancaria
+          </label>
+        </div>
+
+        <div id="bank-details" style="display:none;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px">
+          <p style="font-size:0.85rem;font-weight:700;margin-bottom:10px">Datos para transferir (Brubank)</p>
+          <div class="bank-row" data-copy="Nicolas Alejandro Molina Malcun"><span>Titular</span><strong>Nicolas Alejandro Molina Malcun</strong></div>
+          <div class="bank-row" data-copy="1430000173048732130018"><span>CBU</span><strong>1430000173048732130018</strong></div>
+          <div class="bank-row" data-copy="nmolina.bru.6625"><span>Alias (ARS)</span><strong>nmolina.bru.6625</strong></div>
+          <div class="bank-row" data-copy="nmolina.usd.bru.9461"><span>Alias (USD)</span><strong>nmolina.usd.bru.9461</strong></div>
+          <p style="font-size:0.76rem;color:#8a8580;margin-top:10px">Tocá cualquier dato para copiarlo. Una vez transferido, enviá el comprobante a hola@suplefenix.com con tu número de pedido para que despachemos al instante.</p>
+        </div>
+      </form>
+    </div>
+
+    <div>
+      <div class="summary-box">
+        <h3 style="margin-bottom:18px">Resumen del pedido</h3>
+        <div id="summary-lines"></div>
+        <div style="border-top:1px solid var(--line);margin:16px 0;padding-top:16px">
+          <div class="subtotal-row" style="font-size:0.9rem;font-weight:500"><span>Subtotal</span><span id="sum-subtotal">$0</span></div>
+          <div class="subtotal-row" style="font-size:0.9rem;font-weight:500"><span>Envío</span><span id="sum-shipping">A calcular</span></div>
+          <div class="subtotal-row"><span>Total</span><span id="sum-total">$0</span></div>
+        </div>
+        <p id="shipping-note" style="font-size:0.78rem;color:#8a8580;margin-bottom:16px">Despacho nacional desde Buenos Aires.</p>
+        <button class="btn btn-primary" style="width:100%" id="pay-btn">Pagar ahora</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="grid-template-columns:1fr"><p>© 2026 SupleFenix.</p></div>
+</footer>
+
+<script src="/js/main.js"></script>
+<script>
+  function renderSummary(){
+    const cart = getCart();
+    const lines = document.getElementById('summary-lines');
+    lines.innerHTML = cart.map(i=>`
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px">
+        <span>${i.name} × ${i.qty}</span><span>${formatPrice(i.price*i.qty)}</span>
+      </div>
+    `).join('') || '<p style="color:#8a8580;font-size:0.88rem">Carrito vacío</p>';
+
+    const subtotal = cartTotal();
+    document.getElementById('sum-subtotal').textContent = formatPrice(subtotal);
+
+    const pais = document.getElementById('pais').value;
+    const shipping = pais === 'AR' ? 3500 : 12000;
+    document.getElementById('sum-shipping').textContent = formatPrice(shipping);
+    document.getElementById('sum-total').textContent = formatPrice(subtotal + shipping);
+    document.getElementById('shipping-note').textContent = pais === 'AR'
+      ? 'Despacho nacional desde Buenos Aires — 24/72hs hábiles.'
+      : 'Envío internacional — gestionado por SupleFenix. Tiempos estimados según destino, te confirmamos por email.';
+  }
+
+  document.addEventListener('DOMContentLoaded', ()=>{
+    renderSummary();
+    document.getElementById('pais').addEventListener('change', renderSummary);
+
+    document.querySelectorAll('.pay-option').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        document.querySelectorAll('.pay-option').forEach(o=>o.classList.remove('selected'));
+        opt.classList.add('selected');
+        const isTransfer = opt.querySelector('input').value === 'transferencia';
+        document.getElementById('bank-details').style.display = isTransfer ? 'block' : 'none';
+      });
+    });
+
+    document.querySelectorAll('.bank-row').forEach(row=>{
+      row.addEventListener('click', ()=>{
+        navigator.clipboard.writeText(row.dataset.copy);
+        showToast('Copiado: ' + row.dataset.copy);
+      });
+    });
+
+    document.getElementById('pay-btn').addEventListener('click', async (e)=>{
+      e.preventDefault();
+      const form = document.getElementById('checkout-form');
+      if(!form.checkValidity()){ form.reportValidity(); return; }
+
+      const metodo = form.pago.value;
+      const cart = getCart();
+      const pais = document.getElementById('pais').value;
+
+      const payload = {
+        cart, metodo, pais,
+        cliente: {
+          nombre: form.nombre.value, email: form.email.value,
+          direccion: form.direccion.value, ciudad: form.ciudad.value, cp: form.cp.value
+        }
+      };
+
+      try{
+        const res = await fetch('/.netlify/functions/create-payment', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if(data.redirectUrl){ location.href = data.redirectUrl; }
+        else { showToast(data.message || 'Pedido recibido, te contactaremos por email.'); }
+      }catch(err){
+        showToast('No se pudo conectar con el servidor de pagos todavía.');
+      }
+    });
+  });
+</script>
+</body>
+</html>

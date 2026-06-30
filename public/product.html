@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Producto — SupleFenix</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a href="/" class="logo"><span class="flame"></span>Suple<span class="fenix">Fenix</span></a>
+    <nav class="main-nav">
+      <a href="/#catalogo">Catálogo</a>
+    </nav>
+    <div class="header-actions">
+      <a href="#" class="cart-btn" data-open-cart>🛒 <span class="cart-count">0</span></a>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap">
+    <div id="product-detail" class="product-detail">
+      <p style="color:#8a8580">Cargando producto…</p>
+    </div>
+  </div>
+</section>
+
+<div class="drawer-overlay"></div>
+<div class="drawer">
+  <div class="drawer-head"><strong>Tu carrito</strong><button class="drawer-close">✕</button></div>
+  <div class="drawer-body"></div>
+  <div class="drawer-foot">
+    <div class="subtotal-row"><span>Subtotal</span><span class="subtotal-amount">$0</span></div>
+    <a href="/checkout.html" class="btn btn-primary" style="width:100%">Ir a pagar</a>
+  </div>
+</div>
+
+<script src="/js/main.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+
+  loadProducts().then(products=>{
+    const p = products.find(x=>x.id===id) || products[0];
+    document.title = p.name + ' — SupleFenix';
+
+    const mediaHTML = p.video
+      ? `<video src="${p.video}" controls poster="${p.image}" style="width:100%;height:100%;object-fit:cover"></video>`
+      : `<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover">`;
+
+    document.getElementById('product-detail').innerHTML = `
+      <div class="product-media-main">${mediaHTML}</div>
+      <div class="product-info">
+        <span class="card-cat">${p.category}</span>
+        <h1>${p.name}</h1>
+        <p style="color:#6b6863">${p.shortDesc}</p>
+        <div class="product-price">${formatPrice(p.price)}</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px">
+          <div class="qty-controls" style="border:1px solid var(--line);border-radius:999px;padding:6px 14px">
+            <button id="qty-dec">−</button>
+            <span id="qty-val">1</span>
+            <button id="qty-inc">+</button>
+          </div>
+          <button class="btn btn-primary" id="add-to-cart" style="flex:1">Agregar al carrito</button>
+        </div>
+        <p style="font-size:0.82rem;color:#8a8580">${p.stock > 0 ? '✓ En stock — despacho desde Buenos Aires' : 'Sin stock'}</p>
+        <a id="wa-product-link" href="#" target="_blank" style="display:inline-block;margin-top:10px;font-size:0.85rem;font-weight:700;color:var(--teal)">💬 ¿Dudas sobre este producto? Escribinos o pedí una videollamada</a>
+
+        <div class="product-tabs">
+          <button class="tab-btn active" data-tab="desc">Descripción</button>
+          <button class="tab-btn" data-tab="ship">Envío</button>
+          <div class="tab-panel active" id="tab-desc">${p.longDesc}</div>
+          <div class="tab-panel" id="tab-ship">
+            Despachamos desde Buenos Aires. Envíos nacionales en 24–72hs hábiles.
+            Envíos internacionales a Sudamérica: tiempos y costos se calculan en el checkout según destino.
+          </div>
+        </div>
+      </div>
+    `;
+
+    let qty = 1;
+    document.getElementById('qty-inc').onclick = ()=>{ qty++; document.getElementById('qty-val').textContent=qty; };
+    document.getElementById('qty-dec').onclick = ()=>{ qty=Math.max(1,qty-1); document.getElementById('qty-val').textContent=qty; };
+    document.getElementById('add-to-cart').onclick = ()=> addToCart(p, qty);
+
+    document.getElementById('wa-product-link').href =
+      'https://wa.me/542622433659?text=' + encodeURIComponent(`Hola! Quería consultar sobre ${p.name}`);
+
+    document.querySelectorAll('.tab-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+      });
+    });
+  });
+</script>
+</body>
+</html>
